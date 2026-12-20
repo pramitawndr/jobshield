@@ -1,0 +1,1001 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobShield — Deteksi Lowongan Kerja Palsu</title>
+  <meta name="claude:search" content="JobShield adalah aplikasi akademik untuk menyaring lowongan kerja palsu. Pengguna menempel deskripsi lowongan, lalu tiga model (Logistic Regression, Random Forest, XGBoost) memberi skor risiko dengan Soft Voting. Tampilan biru navy bersih.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#17365D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#103158',
+        'secondary': '#3478C8',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D4E3FF',
+        'on-secondary-container': '#00315F',
+        'surface': '#F5F7FB',
+        'on-surface': '#181C22',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#181C22',
+        'surface-subtle': '#EEF0FA',
+        'on-surface-subtle': '#43474E',
+        'on-surface-variant': '#43474E',
+        'outline': '#74777F',
+        'outline-variant': '#E0E2EC',
+        'legitimate': '#16A36A',
+        'on-legitimate': '#282828',
+        'legitimate-container': '#DCFCE7',
+        'on-legitimate-container': '#003921',
+        'fraudulent': '#DC4C4C',
+        'on-fraudulent': '#151515',
+        'fraudulent-container': '#FFEDEB',
+        'on-fraudulent-container': '#68000D',
+        'warning': '#E9A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:72px}
+  .icon-fill{font-variation-settings:"FILL" 1}
+
+  html{scroll-behavior:smooth}
+  @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  #page-cek:not([hidden]),#page-model:not([hidden]){animation:pageIn .5s cubic-bezier(.2,0,0,1) both}
+  #panel-empty:not([hidden]),#panel-loading:not([hidden]),#panel-error:not([hidden]),#panel-result:not([hidden]){animation:popIn .45s cubic-bezier(.2,0,0,1) both}
+  [style*="width"]{transform-origin:left center;animation:grow 1s cubic-bezier(.2,0,0,1) .15s both}
+  main section,main article{animation:fadeUp .6s cubic-bezier(.2,0,0,1) both}
+  main section:nth-of-type(2),main article:nth-of-type(2){animation-delay:.08s}
+  main section:nth-of-type(3),main article:nth-of-type(3){animation-delay:.16s}
+  main section:nth-of-type(4),main article:nth-of-type(4){animation-delay:.24s}
+  button,a[href],input,textarea,select{transition:transform .18s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+  button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,.12)}
+  button:not(:disabled):active{transform:translateY(0) scale(.97);box-shadow:none}
+  input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+  header a[href]:not(.rounded){transition:opacity .2s}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#cek" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-headline-sm icon-fill" aria-hidden="true">shield</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-primary tracking-tight">JobShield</span>
+        </a>
+
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="#cek" data-route="cek" class="px-gutter-md py-2 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Cek Lowongan</span>
+          </a>
+          <a href="#model" data-route="model" class="px-gutter-md py-2 rounded text-on-surface-variant hover:text-primary hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Perbandingan Model</span>
+          </a>
+        </nav>
+
+        <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav-panel" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary transition-colors duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Panel -->
+      <nav id="mobile-nav-panel" aria-label="Navigasi seluler" hidden class="md:hidden border-t border-outline-variant bg-surface-card px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="#cek" data-route="cek" class="px-gutter-md py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+          <span data-design-text-token="label-lg">Cek Lowongan</span>
+        </a>
+        <a href="#model" data-route="model" class="px-gutter-md py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-subtle font-label text-label-lg">
+          <span data-design-text-token="label-lg">Perbandingan Model</span>
+        </a>
+      </nav>
+    </header>
+<div id="page-cek">    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg md:py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Page Header -->
+      <section class="flex items-start gap-gutter-md">
+        <div class="hidden sm:inline-flex items-center justify-center w-12 h-12 rounded-md bg-primary-container text-primary shrink-0">
+          <span class="material-symbols-outlined text-headline-md icon-fill" aria-hidden="true">verified_user</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-primary text-balance">Deteksi Lowongan Kerja Palsu</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
+            Periksa potensi risiko penipuan pada lowongan kerja sebelum kamu melamar.
+          </p>
+        </div>
+      </section>
+
+      <!-- Two-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- LEFT COLUMN: Job Vacancy Input Form -->
+        <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">description</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Informasi Lowongan Kerja</h2>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant"><span class="text-on-fraudulent-container">*</span> Wajib diisi</span>
+            </header>
+
+            <form id="job-form" novalidate class="flex flex-col gap-gutter-md">
+              <!-- Job Title (Required) -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Job Title <span class="text-on-fraudulent-container">*</span></span>
+                <input id="job-title" name="job_title" type="text" required placeholder="Contoh: Data Entry Staff" aria-describedby="job-title-error" class="w-full rounded border border-outline-variant bg-surface-card px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors duration-state-change">
+                <span id="job-title-error" role="alert" hidden data-design-text-token="body-sm" class="text-body-sm text-on-fraudulent-container font-medium">Job Title wajib diisi sebelum analisis dilakukan.</span>
+              </label>
+
+              <!-- Company Profile (Optional) -->
+              <label data-component-id="input-field-textarea" data-component-type="input-field" data-component-variant="textarea" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Company Profile</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Opsional</span>
+                </div>
+                <textarea id="company-profile" name="company_profile" rows="2" placeholder="Masukkan profil singkat perusahaan..." class="w-full rounded border border-outline-variant bg-surface-card px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors duration-state-change"></textarea>
+              </label>
+
+              <!-- Job Description (Required + Character Counter) -->
+              <label data-component-id="input-field-textarea" data-component-type="input-field" data-component-variant="textarea" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Job Description <span class="text-on-fraudulent-container">*</span></span>
+                  <span id="desc-counter" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">0 karakter</span>
+                </div>
+                <textarea id="job-description" name="job_description" rows="5" required placeholder="Tempel deskripsi pekerjaan di sini..." aria-describedby="job-description-error" class="w-full rounded border border-outline-variant bg-surface-card px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors duration-state-change"></textarea>
+                <span id="job-description-error" role="alert" hidden data-design-text-token="body-sm" class="text-body-sm text-on-fraudulent-container font-medium">Job Description wajib diisi sebelum analisis dilakukan.</span>
+              </label>
+
+              <!-- Requirements (Optional) -->
+              <label data-component-id="input-field-textarea" data-component-type="input-field" data-component-variant="textarea" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Requirements</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Opsional</span>
+                </div>
+                <textarea id="requirements" name="requirements" rows="3" placeholder="Masukkan persyaratan pekerjaan..." class="w-full rounded border border-outline-variant bg-surface-card px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors duration-state-change"></textarea>
+              </label>
+
+              <!-- Benefits (Optional) -->
+              <label data-component-id="input-field-textarea" data-component-type="input-field" data-component-variant="textarea" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Benefits</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Opsional</span>
+                </div>
+                <textarea id="benefits" name="benefits" rows="2" placeholder="Masukkan informasi benefit atau fasilitas..." class="w-full rounded border border-outline-variant bg-surface-card px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors duration-state-change"></textarea>
+              </label>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <button id="analyze-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary px-gutter-lg py-3 rounded transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span id="analyze-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">shield</span>
+                    <span id="analyze-label" data-design-text-token="label-lg" class="font-label text-label-lg">Analisis Lowongan</span>
+                  </button>
+
+                  <button id="reset-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary px-gutter-md py-3 rounded transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </article>
+
+          <!-- Language Note Below Form -->
+          <div class="flex items-start gap-gutter-sm px-gutter-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-body-lg shrink-0 mt-0.5" aria-hidden="true">translate</span>
+            <p data-design-text-token="body-sm" class="text-body-sm">
+              Model dilatih menggunakan data lowongan berbahasa Inggris. Hasil terbaik diperoleh dengan teks berbahasa Inggris.
+            </p>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Analysis Result Panel -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-md lg:sticky lg:top-24">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+            <!-- Panel Header -->
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">analytics</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Hasil Analisis</h2>
+              </div>
+            </header>
+
+            <!-- STATE 1: Empty State -->
+            <div id="panel-empty" class="py-gutter-xl px-gutter-md flex flex-col items-center text-center gap-gutter-md">
+              <div class="w-16 h-16 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-display-lg icon-fill" aria-hidden="true">shield</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs max-w-xs">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Belum Ada Hasil Analisis</h3>
+                <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+                  Masukkan informasi lowongan kerja dan klik Analisis Lowongan untuk melihat hasil deteksi.
+                </p>
+              </div>
+            </div>
+
+            <!-- STATE 2: Loading State -->
+            <div id="panel-loading" hidden class="py-gutter-xl px-gutter-md flex flex-col items-center text-center gap-gutter-md">
+              <div class="w-14 h-14 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-lg animate-spin" aria-hidden="true">progress_activity</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs max-w-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Menganalisis Lowongan...</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+                  Menjalankan prediksi paralel pada Logistic Regression, Random Forest, dan XGBoost.
+                </p>
+              </div>
+            </div>
+
+            <!-- STATE 3: Error State -->
+            <div id="panel-error" hidden class="flex flex-col gap-gutter-md">
+              <div role="alert" class="bg-fraudulent-container border border-fraudulent/30 rounded p-gutter-md flex items-start gap-gutter-sm text-on-fraudulent-container">
+                <span class="material-symbols-outlined shrink-0 mt-0.5" aria-hidden="true">error</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md">Prediksi Model Gagal</h3>
+                  <p data-design-text-token="body-sm" class="text-body-sm">
+                    Terjadi gangguan saat memproses input pada server inferensi. Silakan periksa input atau coba kembali.
+                  </p>
+                </div>
+              </div>
+              <button id="retry-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-card text-primary border border-outline-variant hover:bg-primary-container px-gutter-md py-2.5 rounded transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Coba Lagi</span>
+              </button>
+            </div>
+
+            <!-- STATE 4: Post-Analysis Result State -->
+            <div id="panel-result" hidden class="flex flex-col gap-gutter-lg">
+
+              <!-- Main Classification & Risk Score -->
+              <div id="result-banner" class="bg-fraudulent-container/45 border border-fraudulent/30 rounded-md p-gutter-md flex flex-col gap-gutter-md">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Klasifikasi Akhir</span>
+                    <div class="flex items-center gap-gutter-sm">
+                      <span id="status-dot" class="w-3 h-3 rounded-full bg-fraudulent shrink-0" aria-hidden="true"></span>
+                      <span id="status-label" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-fraudulent-container tracking-tight">FRAUDULENT</span>
+                    </div>
+                  </div>
+
+                  <span id="risk-badge" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1 bg-fraudulent text-on-fraudulent px-3 py-1 rounded-full">
+                    <span id="risk-badge-icon" class="material-symbols-outlined text-body-md" aria-hidden="true">warning</span>
+                    <span id="risk-badge-text" data-design-text-token="label-md" class="font-label text-label-md">Risiko: Tinggi</span>
+                  </span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-baseline justify-between gap-gutter-sm">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant font-medium">Risiko Penipuan</span>
+                    <span id="risk-score" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-fraudulent-container tabular-nums">81.25%</span>
+                  </div>
+                  <div class="w-full h-3 bg-surface-card rounded-full overflow-hidden border border-outline-variant" role="progressbar" aria-valuenow="81.25" aria-valuemin="0" aria-valuemax="100" aria-label="Skor risiko penipuan">
+                    <div id="risk-bar" class="h-full bg-fraudulent rounded-full transition-all duration-surface-enter" style="width: 81.25%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Individual Model Predictions -->
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Probabilitas Tiap Model</h3>
+                <div class="flex flex-col gap-gutter-sm">
+                  <!-- Logistic Regression -->
+                  <div class="bg-surface border border-outline-variant rounded p-3 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                      <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">Logistic Regression</span>
+                      <span id="prob-lr" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">80%</span>
+                    </div>
+                    <div class="w-full h-2 bg-surface-card rounded-full overflow-hidden">
+                      <div id="bar-lr" class="h-full bg-secondary rounded-full" style="width: 80%;"></div>
+                    </div>
+                  </div>
+
+                  <!-- Random Forest -->
+                  <div class="bg-surface border border-outline-variant rounded p-3 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                      <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">Random Forest</span>
+                      <span id="prob-rf" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">70%</span>
+                    </div>
+                    <div class="w-full h-2 bg-surface-card rounded-full overflow-hidden">
+                      <div id="bar-rf" class="h-full bg-secondary rounded-full" style="width: 70%;"></div>
+                    </div>
+                  </div>
+
+                  <!-- XGBoost -->
+                  <div class="bg-surface border border-outline-variant rounded p-3 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                      <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">XGBoost</span>
+                      <span id="prob-xgb" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">90%</span>
+                    </div>
+                    <div class="w-full h-2 bg-surface-card rounded-full overflow-hidden">
+                      <div id="bar-xgb" class="h-full bg-secondary rounded-full" style="width: 90%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Soft Voting Summary -->
+              <div class="bg-primary-container/60 border border-secondary/30 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-primary" aria-hidden="true">calculate</span>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-primary-container">Hasil Soft Voting</h3>
+                </div>
+                <p id="soft-voting-formula" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary bg-surface-card border border-outline-variant rounded px-3 py-2 tabular-nums">
+                  (80% + 70% + 90%) / 3 = 80%
+                </p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+                  Skor akhir merupakan rata-rata probabilitas fraudulent dari ketiga model.
+                </p>
+              </div>
+
+              <!-- Mandatory Disclaimer -->
+              <div class="bg-warning-container border border-warning/40 rounded-md p-gutter-md flex items-start gap-gutter-sm text-on-warning-container">
+                <span class="material-symbols-outlined shrink-0 mt-0.5" aria-hidden="true">info</span>
+                <p data-design-text-token="body-sm" class="text-body-sm text-pretty">
+                  Hasil ini merupakan alat bantu penyaringan awal, bukan keputusan mutlak. Tetap verifikasi perusahaan melalui situs resmi dan jangan pernah membayar biaya apa pun untuk melamar.
+                </p>
+              </div>
+
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main></div>
+<div id="page-model" hidden>    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg md:py-gutter-xl flex flex-col gap-section">
+
+      <!-- Page Header -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-primary text-balance">Perbandingan Performa Model</h1>
+          <p data-design-text-token="body-lg" class="text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
+            Lihat dan bandingkan performa setiap algoritma dalam mendeteksi lowongan kerja palsu.
+          </p>
+        </div>
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="self-start inline-flex items-center gap-gutter-xs bg-primary-container text-on-primary-container px-3 py-1.5 rounded-full shrink-0">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">dataset</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Soft Voting: Data Aktual</span>
+        </span>
+      </section>
+
+      <!-- A. Performance Summary (4 Model Cards) -->
+      <section aria-labelledby="summary-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="summary-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ringkasan Performa</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- Logistic Regression -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Logistic Regression</h3>
+              <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">show_chart</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">F1-score</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">78.4%</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">PR-AUC</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">84.1%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Random Forest -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Random Forest</h3>
+              <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">account_tree</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">F1-score</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">81.9%</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">PR-AUC</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">87.6%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- XGBoost -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">XGBoost</h3>
+              <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">bolt</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">F1-score</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">84.7%</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">PR-AUC</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">90.2%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Soft Voting (Ensemble) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-primary-container/50 border border-secondary/40 rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Soft Voting</h3>
+              <span class="inline-flex items-center gap-1 bg-legitimate-container text-on-legitimate-container px-2.5 py-0.5 rounded-full font-label text-label-sm">Terbaik</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-secondary/20">
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container block">F1-score</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">85.6%</span>
+              </div>
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container block">PR-AUC</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary-container tabular-nums">93.2%</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- B. Model Comparison Table -->
+      <section aria-labelledby="table-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-xs">
+          <h2 id="table-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Tabel Perbandingan Metrik</h2>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Baris Soft Voting memakai metrik aktual model pada data uji EMSCAD; metrik tiga model individual masih data sampel untuk demonstrasi.</span>
+        </div>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-card border border-outline-variant rounded-md overflow-x-auto shadow-sm">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-subtle border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-lg py-3.5"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Model</span></th>
+                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Accuracy</span></th>
+                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Precision</span></th>
+                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Recall</span></th>
+                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">F1-score</span></th>
+                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">PR-AUC</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Logistic Regression</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">96.4%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">81.2%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">75.8%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-semibold tabular-nums">78.4%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">84.1%</span></td>
+              </tr>
+              <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Random Forest</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">97.2%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">86.5%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">77.8%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-semibold tabular-nums">81.9%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">87.6%</span></td>
+              </tr>
+              <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">XGBoost</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">97.8%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">88.4%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">81.3%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-semibold tabular-nums">84.7%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">90.2%</span></td>
+              </tr>
+              <tr class="bg-primary-container/40 hover:bg-primary-container/60 transition-colors duration-state-change">
+                <td class="px-gutter-lg py-4">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-primary">Soft Voting</span>
+                    <span class="bg-legitimate-container text-on-legitimate-container px-2 py-0.5 rounded-full font-label text-label-sm">Ensemble</span>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-semibold tabular-nums">98.7%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-semibold tabular-nums">88.1%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-semibold tabular-nums">83.2%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-bold tabular-nums">85.6%</span></td>
+                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-bold tabular-nums">93.2%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- C. Performance Charts -->
+      <section aria-labelledby="charts-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="charts-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Grafik Perbandingan Metrik</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+
+          <!-- Chart 1: F1-score -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Perbandingan F1-score</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Keseimbangan Precision dan Recall pada kelas fraudulent</p>
+              </div>
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">bar_chart</span>
+            </header>
+            <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="text-on-surface">Logistic Regression</span><span class="font-semibold tabular-nums text-on-surface">78.4%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/75 rounded-full" style="width: 78.4%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="text-on-surface">Random Forest</span><span class="font-semibold tabular-nums text-on-surface">81.9%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/85 rounded-full" style="width: 81.9%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="text-on-surface">XGBoost</span><span class="font-semibold tabular-nums text-on-surface">84.7%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width: 84.7%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="font-semibold text-primary">Soft Voting (Ensemble)</span><span class="font-bold tabular-nums text-primary">85.6%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 85.6%;"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chart 2: PR-AUC -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Perbandingan PR-AUC</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Precision-Recall Area Under Curve untuk dataset tidak seimbang</p>
+              </div>
+              <span class="material-symbols-outlined text-secondary" aria-hidden="true">query_stats</span>
+            </header>
+            <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="text-on-surface">Logistic Regression</span><span class="font-semibold tabular-nums text-on-surface">84.1%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/75 rounded-full" style="width: 84.1%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="text-on-surface">Random Forest</span><span class="font-semibold tabular-nums text-on-surface">87.6%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/85 rounded-full" style="width: 87.6%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="text-on-surface">XGBoost</span><span class="font-semibold tabular-nums text-on-surface">90.2%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width: 90.2%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-body-md"><span class="font-semibold text-primary">Soft Voting (Ensemble)</span><span class="font-bold tabular-nums text-primary">93.2%</span></div>
+                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 93.2%;"></div></div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- D. Confusion Matrix Section -->
+      <section aria-labelledby="cm-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 id="cm-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Confusion Matrix</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Distribusi prediksi True Negative (TN), False Positive (FP), False Negative (FN), dan True Positive (TP) pada data uji (Soft Voting: EMSCAD aktual, lainnya sampel).</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <!-- CM 1: Logistic Regression -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Logistic Regression</h3>
+            <div class="grid grid-cols-2 gap-1.5 text-center">
+              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TN (Asli)</span>
+                <span class="font-headline text-headline-sm tabular-nums">3,372</span>
+              </div>
+              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FP</span>
+                <span class="font-headline text-headline-sm tabular-nums">31</span>
+              </div>
+              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FN</span>
+                <span class="font-headline text-headline-sm tabular-nums">42</span>
+              </div>
+              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TP (Fraud)</span>
+                <span class="font-headline text-headline-sm tabular-nums">131</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CM 2: Random Forest -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Random Forest</h3>
+            <div class="grid grid-cols-2 gap-1.5 text-center">
+              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TN (Asli)</span>
+                <span class="font-headline text-headline-sm tabular-nums">3,382</span>
+              </div>
+              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FP</span>
+                <span class="font-headline text-headline-sm tabular-nums">21</span>
+              </div>
+              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FN</span>
+                <span class="font-headline text-headline-sm tabular-nums">38</span>
+              </div>
+              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TP (Fraud)</span>
+                <span class="font-headline text-headline-sm tabular-nums">135</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CM 3: XGBoost -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">XGBoost</h3>
+            <div class="grid grid-cols-2 gap-1.5 text-center">
+              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TN (Asli)</span>
+                <span class="font-headline text-headline-sm tabular-nums">3,385</span>
+              </div>
+              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FP</span>
+                <span class="font-headline text-headline-sm tabular-nums">18</span>
+              </div>
+              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FN</span>
+                <span class="font-headline text-headline-sm tabular-nums">32</span>
+              </div>
+              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TP (Fraud)</span>
+                <span class="font-headline text-headline-sm tabular-nums">141</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CM 4: Soft Voting -->
+          <article class="bg-surface-card border border-secondary/40 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Soft Voting</h3>
+            <div class="grid grid-cols-2 gap-1.5 text-center">
+              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TN (Asli)</span>
+                <span class="font-headline text-headline-sm tabular-nums">2,280</span>
+              </div>
+              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FP</span>
+                <span class="font-headline text-headline-sm tabular-nums">12</span>
+              </div>
+              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">FN</span>
+                <span class="font-headline text-headline-sm tabular-nums">18</span>
+              </div>
+              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
+                <span class="block font-label text-label-sm">TP (Fraud)</span>
+                <span class="font-headline text-headline-sm tabular-nums">89</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- E. Experiment Scenarios -->
+      <section aria-labelledby="scenarios-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="scenarios-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Skenario Eksperimen</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Individual Model</h3>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Evaluasi performa baseline masing-masing algoritma secara terpisah pada dataset EMSCAD.</p>
+            </div>
+            <span class="self-start inline-flex items-center gap-1 bg-legitimate-container text-on-legitimate-container px-2.5 py-1 rounded-full font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>Selesai
+            </span>
+          </article>
+
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Ensemble – Single Dataset</h3>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Penggabungan probabilitas ketiga model menggunakan Soft Voting pada split uji EMSCAD.</p>
+            </div>
+            <span class="self-start inline-flex items-center gap-1 bg-legitimate-container text-on-legitimate-container px-2.5 py-1 rounded-full font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>Selesai
+            </span>
+          </article>
+
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Ensemble – Multi-Dataset</h3>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Uji ketahanan model gabungan terhadap variasi distribusi teks dari sumber dataset tambahan.</p>
+            </div>
+            <span class="self-start inline-flex items-center gap-1 bg-primary-container text-on-primary-container px-2.5 py-1 rounded-full font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">science</span>Dievaluasi
+            </span>
+          </article>
+
+          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">External Testing</h3>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Validasi menggunakan contoh lowongan kerja dunia nyata di luar dataset pelatihan.</p>
+            </div>
+            <span class="self-start inline-flex items-center gap-1 bg-warning-container text-on-warning-container px-2.5 py-1 rounded-full font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">pending</span>Berjalan
+            </span>
+          </article>
+        </div>
+      </section>
+
+    </main></div>
+<footer class="border-t border-outline-variant bg-surface-card mt-auto">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-on-surface-variant">
+        <p data-design-text-token="body-sm" class="text-body-sm">JobShield — Sistem Deteksi Lowongan Kerja Palsu</p>
+        <p data-design-text-token="body-sm" class="text-body-sm">Demonstrasi Proyek Akademik Kecerdasan Buatan</p>
+      </div>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileNav = document.getElementById('mobile-nav-panel');
+      mobileBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.hasAttribute('hidden');
+        if (isHidden) {
+          mobileNav.removeAttribute('hidden');
+          mobileBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          mobileNav.setAttribute('hidden', '');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      const form = document.getElementById('job-form');
+      const titleInput = document.getElementById('job-title');
+      const companyInput = document.getElementById('company-profile');
+      const descInput = document.getElementById('job-description');
+      const reqInput = document.getElementById('requirements');
+      const benInput = document.getElementById('benefits');
+      const descCounter = document.getElementById('desc-counter');
+
+      const titleError = document.getElementById('job-title-error');
+      const descError = document.getElementById('job-description-error');
+      const analyzeBtn = document.getElementById('analyze-btn');
+      const analyzeIcon = document.getElementById('analyze-icon');
+      const analyzeLabel = document.getElementById('analyze-label');
+
+      const panelEmpty = document.getElementById('panel-empty');
+      const panelLoading = document.getElementById('panel-loading');
+      const panelError = document.getElementById('panel-error');
+      const panelResult = document.getElementById('panel-result');
+
+      const updateCounter = () => {
+        descCounter.textContent = `${descInput.value.length} karakter`;
+      };
+      descInput.addEventListener('input', updateCounter);
+
+      const clearErrors = () => {
+        titleError.setAttribute('hidden', '');
+        descError.setAttribute('hidden', '');
+        titleInput.removeAttribute('aria-invalid');
+        descInput.removeAttribute('aria-invalid');
+      };
+
+      titleInput.addEventListener('input', () => {
+        if (titleInput.value.trim()) {
+          titleError.setAttribute('hidden', '');
+          titleInput.removeAttribute('aria-invalid');
+        }
+      });
+      descInput.addEventListener('input', () => {
+        if (descInput.value.trim()) {
+          descError.setAttribute('hidden', '');
+          descInput.removeAttribute('aria-invalid');
+        }
+      });
+      const showPanel = (stateKey, resultData) => {
+        panelEmpty.setAttribute('hidden', '');
+        panelLoading.setAttribute('hidden', '');
+        panelError.setAttribute('hidden', '');
+        panelResult.setAttribute('hidden', '');
+
+        if (stateKey === 'empty') {
+          panelEmpty.removeAttribute('hidden');
+        } else if (stateKey === 'loading') {
+          panelLoading.removeAttribute('hidden');
+        } else if (stateKey === 'error') {
+          panelError.removeAttribute('hidden');
+        } else if (stateKey === 'result') {
+          renderResult(resultData);
+          panelResult.removeAttribute('hidden');
+        }
+      };
+
+      const renderResult = (data) => {
+        const banner = document.getElementById('result-banner');
+        const dot = document.getElementById('status-dot');
+        const label = document.getElementById('status-label');
+        const badge = document.getElementById('risk-badge');
+        const badgeIcon = document.getElementById('risk-badge-icon');
+        const badgeText = document.getElementById('risk-badge-text');
+        const score = document.getElementById('risk-score');
+        const bar = document.getElementById('risk-bar');
+
+        if (data.isFraud) {
+          banner.className = 'bg-fraudulent-container/45 border border-fraudulent/30 rounded-md p-gutter-md flex flex-col gap-gutter-md';
+          dot.className = 'w-3 h-3 rounded-full bg-fraudulent shrink-0';
+          label.className = 'font-headline text-headline-md text-on-fraudulent-container tracking-tight';
+          label.textContent = 'FRAUDULENT';
+          badge.className = 'inline-flex items-center gap-1 bg-fraudulent text-on-fraudulent px-3 py-1 rounded-full';
+          badgeIcon.textContent = 'warning';
+          badgeText.textContent = `Risiko: ${data.riskLevel}`;
+          score.className = 'font-display text-display-lg-mobile md:text-display-lg text-on-fraudulent-container tabular-nums';
+          bar.className = 'h-full bg-fraudulent rounded-full transition-all duration-surface-enter';
+        } else {
+          banner.className = 'bg-legitimate-container/50 border border-legitimate/30 rounded-md p-gutter-md flex flex-col gap-gutter-md';
+          dot.className = 'w-3 h-3 rounded-full bg-legitimate shrink-0';
+          label.className = 'font-headline text-headline-md text-on-legitimate-container tracking-tight';
+          label.textContent = 'LEGITIMATE';
+          badge.className = 'inline-flex items-center gap-1 bg-legitimate text-on-legitimate px-3 py-1 rounded-full';
+          badgeIcon.textContent = 'check_circle';
+          badgeText.textContent = `Risiko: ${data.riskLevel}`;
+          score.className = 'font-display text-display-lg-mobile md:text-display-lg text-on-legitimate-container tabular-nums';
+          bar.className = 'h-full bg-legitimate rounded-full transition-all duration-surface-enter';
+        }
+
+        score.textContent = `${data.score}%`;
+        bar.style.width = `${data.score}%`;
+
+        document.getElementById('prob-lr').textContent = `${data.lr}%`;
+        document.getElementById('bar-lr').style.width = `${data.lr}%`;
+        document.getElementById('prob-rf').textContent = `${data.rf}%`;
+        document.getElementById('bar-rf').style.width = `${data.rf}%`;
+        document.getElementById('prob-xgb').textContent = `${data.xgb}%`;
+        document.getElementById('bar-xgb').style.width = `${data.xgb}%`;
+        document.getElementById('soft-voting-formula').textContent = data.formula;
+      };
+      const setLoading = (loading) => {
+        analyzeBtn.disabled = loading;
+        if (loading) {
+          analyzeIcon.textContent = 'progress_activity';
+          analyzeIcon.classList.add('animate-spin');
+          analyzeLabel.textContent = 'Menganalisis...';
+        } else {
+          analyzeIcon.textContent = 'shield';
+          analyzeIcon.classList.remove('animate-spin');
+          analyzeLabel.textContent = 'Analisis Lowongan';
+        }
+      };
+
+      const API_URL = (window.JOBSHIELD_API || '') + '/api/predict';
+      const runAnalysis = async () => {
+        setLoading(true);
+        showPanel('loading');
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: titleInput.value, company_profile: companyInput.value,
+              description: descInput.value, requirements: reqInput.value, benefits: benInput.value })
+          });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'HTTP ' + res.status);
+          const data = await res.json();
+          setLoading(false);
+          showPanel('result', data);
+        } catch (err) {
+          console.error(err);
+          setLoading(false);
+          showPanel('error');
+        }
+      };
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearErrors();
+        let valid = true;
+        if (!titleInput.value.trim()) {
+          titleError.removeAttribute('hidden');
+          titleInput.setAttribute('aria-invalid', 'true');
+          valid = false;
+        }
+        if (!descInput.value.trim()) {
+          descError.removeAttribute('hidden');
+          descInput.setAttribute('aria-invalid', 'true');
+          valid = false;
+        }
+        if (!valid) return;
+
+        
+                runAnalysis();
+      });
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        form.reset();
+        clearErrors();
+        updateCounter();
+        showPanel('empty');
+      });
+
+      document.getElementById('retry-btn').addEventListener('click', () => {
+        runAnalysis();
+      });    })();
+  </script>
+
+
+  <script>
+    (function () {
+      const pages = { cek: 'page-cek', model: 'page-model' };
+      const ACT = ['bg-primary-container', 'text-on-primary-container'];
+      const IDLE = ['text-on-surface-variant', 'hover:text-primary', 'hover:bg-surface-subtle'];
+      const go = () => {
+        let k = (location.hash || '').replace('#', ''); if (!pages[k]) k = 'cek';
+        for (const p in pages) document.getElementById(pages[p]).hidden = p !== k;
+        document.querySelectorAll('[data-route]').forEach((a) => {
+          const on = a.dataset.route === k;
+          a.classList.remove(...ACT, ...IDLE); a.classList.add(...(on ? ACT : IDLE));
+          if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+        const mn = document.getElementById('mobile-nav-panel'); if (mn) mn.setAttribute('hidden', '');
+        window.scrollTo(0, 0);
+      };
+      window.addEventListener('hashchange', go); go();
+    })();
+  </script>
+
+</body></html>
