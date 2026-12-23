@@ -146,7 +146,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-lg">Cek Lowongan</span>
           </a>
           <a href="#model" data-route="model" class="px-gutter-md py-2 rounded text-on-surface-variant hover:text-primary hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Perbandingan Model</span>
+            <span data-design-text-token="label-lg">Performa Model</span>
           </a>
         </nav>
 
@@ -161,7 +161,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-lg">Cek Lowongan</span>
         </a>
         <a href="#model" data-route="model" class="px-gutter-md py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-subtle font-label text-label-lg">
-          <span data-design-text-token="label-lg">Perbandingan Model</span>
+          <span data-design-text-token="label-lg">Performa Model</span>
         </a>
       </nav>
     </header>
@@ -416,381 +416,99 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </aside>
       </div>
     </main></div>
-<div id="page-model" hidden>    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg md:py-gutter-xl flex flex-col gap-section">
-
-      <!-- Page Header -->
+<div id="page-model" hidden>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg md:py-gutter-xl flex flex-col gap-section">
       <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-primary text-balance">Perbandingan Performa Model</h1>
-          <p data-design-text-token="body-lg" class="text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
-            Lihat dan bandingkan performa setiap algoritma dalam mendeteksi lowongan kerja palsu.
-          </p>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-primary text-balance">Performa Model</h1>
+          <p class="text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">Hasil evaluasi model Soft Voting (Logistic Regression + Random Forest + XGBoost) pada data uji EMSCAD.</p>
         </div>
-        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="self-start inline-flex items-center gap-gutter-xs bg-primary-container text-on-primary-container px-3 py-1.5 rounded-full shrink-0">
-          <span class="material-symbols-outlined text-body-md" aria-hidden="true">dataset</span>
-          <span data-design-text-token="label-md" class="font-label text-label-md">Soft Voting: Data Aktual</span>
-        </span>
+        <span role="status" class="self-start inline-flex items-center gap-gutter-xs bg-primary-container text-on-primary-container px-3 py-1.5 rounded-full shrink-0"><span class="material-symbols-outlined text-body-md" aria-hidden="true">dataset</span><span class="font-label text-label-md">Data Aktual · EMSCAD</span></span>
       </section>
-
-      <!-- A. Performance Summary (4 Model Cards) -->
-      <section aria-labelledby="summary-heading" class="flex flex-col gap-gutter-md">
-        <h2 id="summary-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ringkasan Performa</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-          <!-- Logistic Regression -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Logistic Regression</h3>
-              <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">show_chart</span>
-            </div>
-            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">F1-score</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">78.4%</span>
-              </div>
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">PR-AUC</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">84.1%</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Random Forest -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Random Forest</h3>
-              <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">account_tree</span>
-            </div>
-            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">F1-score</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">81.9%</span>
-              </div>
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">PR-AUC</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">87.6%</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- XGBoost -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">XGBoost</h3>
-              <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">bolt</span>
-            </div>
-            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">F1-score</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">84.7%</span>
-              </div>
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">PR-AUC</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">90.2%</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Soft Voting (Ensemble) -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-primary-container/50 border border-secondary/40 rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Soft Voting</h3>
-              <span class="inline-flex items-center gap-1 bg-legitimate-container text-on-legitimate-container px-2.5 py-0.5 rounded-full font-label text-label-sm">Terbaik</span>
-            </div>
-            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-secondary/20">
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container block">F1-score</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">85.6%</span>
-              </div>
-              <div>
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container block">PR-AUC</span>
-                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary-container tabular-nums">93.2%</span>
-              </div>
-            </div>
-          </article>
-        </div>
+      <section aria-labelledby="metrics-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="metrics-heading" class="font-headline text-headline-md text-on-surface">Metrik Utama</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md"><article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-on-surface-variant">Accuracy</span><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">target</span></div>
+          <span class="font-headline text-display-md md:text-display-lg text-primary tabular-nums" data-m="accuracy">98.75%</span>
+          <p class="text-body-sm text-on-surface-variant">Persentase seluruh prediksi yang benar.</p>
+        </article><article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-on-surface-variant">Precision</span><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">verified</span></div>
+          <span class="font-headline text-display-md md:text-display-lg text-primary tabular-nums" data-m="precision">88.12%</span>
+          <p class="text-body-sm text-on-surface-variant">Dari yang diprediksi palsu, berapa yang benar-benar palsu.</p>
+        </article><article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-on-surface-variant">Recall</span><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">radar</span></div>
+          <span class="font-headline text-display-md md:text-display-lg text-primary tabular-nums" data-m="recall">83.18%</span>
+          <p class="text-body-sm text-on-surface-variant">Dari semua lowongan palsu, berapa yang berhasil terdeteksi.</p>
+        </article><article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-on-surface-variant">F1-score</span><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">balance</span></div>
+          <span class="font-headline text-display-md md:text-display-lg text-secondary tabular-nums" data-m="f1">85.58%</span>
+          <p class="text-body-sm text-on-surface-variant">Keseimbangan precision dan recall pada kelas palsu.</p>
+        </article><article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-on-surface-variant">PR-AUC</span><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">query_stats</span></div>
+          <span class="font-headline text-display-md md:text-display-lg text-secondary tabular-nums" data-m="pr_auc">93.19%</span>
+          <p class="text-body-sm text-on-surface-variant">Luas area kurva precision-recall, cocok untuk data tidak seimbang.</p>
+        </article><article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-on-surface-variant">ROC-AUC</span><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">show_chart</span></div>
+          <span class="font-headline text-display-md md:text-display-lg text-secondary tabular-nums" data-m="roc_auc">99.46%</span>
+          <p class="text-body-sm text-on-surface-variant">Kemampuan model membedakan lowongan asli dan palsu.</p>
+        </article></div>
       </section>
-
-      <!-- B. Model Comparison Table -->
-      <section aria-labelledby="table-heading" class="flex flex-col gap-gutter-md">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-xs">
-          <h2 id="table-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Tabel Perbandingan Metrik</h2>
-          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Baris Soft Voting memakai metrik aktual model pada data uji EMSCAD; metrik tiga model individual masih data sampel untuk demonstrasi.</span>
-        </div>
-
-        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-card border border-outline-variant rounded-md overflow-x-auto shadow-sm">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-surface-subtle border-b border-outline-variant">
-              <tr>
-                <th scope="col" class="px-gutter-lg py-3.5"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Model</span></th>
-                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Accuracy</span></th>
-                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Precision</span></th>
-                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Recall</span></th>
-                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">F1-score</span></th>
-                <th scope="col" class="px-gutter-lg py-3.5 text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">PR-AUC</span></th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-outline-variant">
-              <tr class="hover:bg-surface/60 transition-colors duration-state-change">
-                <td class="px-gutter-lg py-4"><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Logistic Regression</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">96.4%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">81.2%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">75.8%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-semibold tabular-nums">78.4%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">84.1%</span></td>
-              </tr>
-              <tr class="hover:bg-surface/60 transition-colors duration-state-change">
-                <td class="px-gutter-lg py-4"><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Random Forest</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">97.2%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">86.5%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">77.8%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-semibold tabular-nums">81.9%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">87.6%</span></td>
-              </tr>
-              <tr class="hover:bg-surface/60 transition-colors duration-state-change">
-                <td class="px-gutter-lg py-4"><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">XGBoost</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">97.8%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">88.4%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">81.3%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-semibold tabular-nums">84.7%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-on-surface tabular-nums">90.2%</span></td>
-              </tr>
-              <tr class="bg-primary-container/40 hover:bg-primary-container/60 transition-colors duration-state-change">
-                <td class="px-gutter-lg py-4">
-                  <div class="flex items-center gap-gutter-sm">
-                    <span data-design-text-token="title-md" class="font-title text-title-md text-primary">Soft Voting</span>
-                    <span class="bg-legitimate-container text-on-legitimate-container px-2 py-0.5 rounded-full font-label text-label-sm">Ensemble</span>
-                  </div>
-                </td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-semibold tabular-nums">98.7%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-semibold tabular-nums">88.1%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-semibold tabular-nums">83.2%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-bold tabular-nums">85.6%</span></td>
-                <td class="px-gutter-lg py-4 text-right"><span data-design-text-token="body-md" class="text-body-md text-primary font-bold tabular-nums">93.2%</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div><h2 class="font-headline text-headline-md text-on-surface-card">Grafik Metrik</h2><p class="text-body-md text-on-surface-variant">Seluruh metrik Soft Voting pada kelas lowongan palsu.</p></div>
+          <div class="flex flex-col gap-gutter-md"><div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-md text-on-surface"><span>Accuracy</span><span class="tabular-nums" data-m="accuracy">98.75%</span></div>
+            <div class="h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div data-bar="accuracy" class="h-full bg-primary rounded-full" style="width: 98.75%;"></div></div>
+          </div><div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-md text-on-surface"><span>Precision</span><span class="tabular-nums" data-m="precision">88.12%</span></div>
+            <div class="h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div data-bar="precision" class="h-full bg-primary rounded-full" style="width: 88.12%;"></div></div>
+          </div><div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-md text-on-surface"><span>Recall</span><span class="tabular-nums" data-m="recall">83.18%</span></div>
+            <div class="h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div data-bar="recall" class="h-full bg-primary rounded-full" style="width: 83.18%;"></div></div>
+          </div><div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-md text-on-surface"><span>F1-score</span><span class="tabular-nums" data-m="f1">85.58%</span></div>
+            <div class="h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div data-bar="f1" class="h-full bg-primary rounded-full" style="width: 85.58%;"></div></div>
+          </div><div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-md text-on-surface"><span>PR-AUC</span><span class="tabular-nums" data-m="pr_auc">93.19%</span></div>
+            <div class="h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div data-bar="pr_auc" class="h-full bg-primary rounded-full" style="width: 93.19%;"></div></div>
+          </div><div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-md text-on-surface"><span>ROC-AUC</span><span class="tabular-nums" data-m="roc_auc">99.46%</span></div>
+            <div class="h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div data-bar="roc_auc" class="h-full bg-primary rounded-full" style="width: 99.46%;"></div></div>
+          </div></div>
+        </article>
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div><h2 class="font-headline text-headline-md text-on-surface-card">Confusion Matrix</h2><p class="text-body-md text-on-surface-variant">Sebaran prediksi pada <span class="tabular-nums" data-m="total">2,399</span> data uji.</p></div>
+          <div class="grid grid-cols-2 gap-gutter-sm flex-1"><div class="bg-primary-container text-on-primary-container rounded-sm p-gutter-md flex flex-col items-center justify-center text-center gap-1">
+            <span class="font-label text-label-md">TN</span>
+            <span class="font-headline text-headline-lg tabular-nums" data-m="tn">2,280</span>
+            <span class="font-label text-label-sm opacity-80">Asli, diprediksi asli</span></div><div class="bg-warning-container text-on-warning-container rounded-sm p-gutter-md flex flex-col items-center justify-center text-center gap-1">
+            <span class="font-label text-label-md">FP</span>
+            <span class="font-headline text-headline-lg tabular-nums" data-m="fp">12</span>
+            <span class="font-label text-label-sm opacity-80">Asli, salah diprediksi palsu</span></div><div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-gutter-md flex flex-col items-center justify-center text-center gap-1">
+            <span class="font-label text-label-md">FN</span>
+            <span class="font-headline text-headline-lg tabular-nums" data-m="fn">18</span>
+            <span class="font-label text-label-sm opacity-80">Palsu, lolos terdeteksi</span></div><div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-gutter-md flex flex-col items-center justify-center text-center gap-1">
+            <span class="font-label text-label-md">TP</span>
+            <span class="font-headline text-headline-lg tabular-nums" data-m="tp">89</span>
+            <span class="font-label text-label-sm opacity-80">Palsu, terdeteksi benar</span></div></div>
+          <ul class="text-body-md text-on-surface-variant flex flex-col gap-1">
+            <li>Lowongan palsu pada data uji: <span class="font-semibold text-on-surface-card tabular-nums" data-m="n_fraud">107</span> (<span class="tabular-nums" data-m="fraud_share">4.46%</span>)</li>
+            <li>Lowongan asli yang salah ditandai palsu: <span class="font-semibold text-on-surface-card tabular-nums" data-m="fpr">0.52%</span></li>
+            <li>Lowongan palsu yang lolos: <span class="font-semibold text-on-surface-card tabular-nums" data-m="fnr">16.82%</span></li>
+            <li>Brier score (makin kecil makin baik): <span class="font-semibold text-on-surface-card tabular-nums" data-m="brier">0.010</span></li>
+          </ul>
+        </article>
       </section>
-
-      <!-- C. Performance Charts -->
-      <section aria-labelledby="charts-heading" class="flex flex-col gap-gutter-md">
-        <h2 id="charts-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Grafik Perbandingan Metrik</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
-
-          <!-- Chart 1: F1-score -->
-          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <header class="flex items-center justify-between gap-gutter-sm">
-              <div>
-                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Perbandingan F1-score</h3>
-                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Keseimbangan Precision dan Recall pada kelas fraudulent</p>
-              </div>
-              <span class="material-symbols-outlined text-primary" aria-hidden="true">bar_chart</span>
-            </header>
-            <div class="flex flex-col gap-gutter-md pt-gutter-sm">
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="text-on-surface">Logistic Regression</span><span class="font-semibold tabular-nums text-on-surface">78.4%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/75 rounded-full" style="width: 78.4%;"></div></div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="text-on-surface">Random Forest</span><span class="font-semibold tabular-nums text-on-surface">81.9%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/85 rounded-full" style="width: 81.9%;"></div></div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="text-on-surface">XGBoost</span><span class="font-semibold tabular-nums text-on-surface">84.7%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width: 84.7%;"></div></div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="font-semibold text-primary">Soft Voting (Ensemble)</span><span class="font-bold tabular-nums text-primary">85.6%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 85.6%;"></div></div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Chart 2: PR-AUC -->
-          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <header class="flex items-center justify-between gap-gutter-sm">
-              <div>
-                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Perbandingan PR-AUC</h3>
-                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Precision-Recall Area Under Curve untuk dataset tidak seimbang</p>
-              </div>
-              <span class="material-symbols-outlined text-secondary" aria-hidden="true">query_stats</span>
-            </header>
-            <div class="flex flex-col gap-gutter-md pt-gutter-sm">
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="text-on-surface">Logistic Regression</span><span class="font-semibold tabular-nums text-on-surface">84.1%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/75 rounded-full" style="width: 84.1%;"></div></div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="text-on-surface">Random Forest</span><span class="font-semibold tabular-nums text-on-surface">87.6%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary/85 rounded-full" style="width: 87.6%;"></div></div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="text-on-surface">XGBoost</span><span class="font-semibold tabular-nums text-on-surface">90.2%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width: 90.2%;"></div></div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <div class="flex justify-between text-body-md"><span class="font-semibold text-primary">Soft Voting (Ensemble)</span><span class="font-bold tabular-nums text-primary">93.2%</span></div>
-                <div class="w-full h-3.5 bg-surface-subtle rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 93.2%;"></div></div>
-              </div>
-            </div>
-          </article>
-
-        </div>
+      <section aria-labelledby="how-heading" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 id="how-heading" class="font-headline text-headline-md text-on-surface-card">Cara Kerja Model</h2>
+        <ol class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg"><li class="flex gap-gutter-md"><span class="shrink-0 w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center">1</span><div><h3 class="font-title text-title-md text-on-surface-card">Teks lowongan diolah</h3><p class="text-body-md text-on-surface-variant">Judul, profil perusahaan, deskripsi, persyaratan, dan benefit digabung lalu diubah menjadi fitur TF-IDF, ditambah fitur metadata.</p></div></li><li class="flex gap-gutter-md"><span class="shrink-0 w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center">2</span><div><h3 class="font-title text-title-md text-on-surface-card">Tiga model memberi probabilitas</h3><p class="text-body-md text-on-surface-variant">Logistic Regression, Random Forest, dan XGBoost masing-masing menghitung probabilitas lowongan palsu.</p></div></li><li class="flex gap-gutter-md"><span class="shrink-0 w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center">3</span><div><h3 class="font-title text-title-md text-on-surface-card">Soft Voting</h3><p class="text-body-md text-on-surface-variant">Ketiga probabilitas dirata-rata dengan bobot sama (1 : 1 : 1) menjadi skor risiko penipuan.</p></div></li><li class="flex gap-gutter-md"><span class="shrink-0 w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center">4</span><div><h3 class="font-title text-title-md text-on-surface-card">Keputusan memakai threshold</h3><p class="text-body-md text-on-surface-variant">Jika skor mencapai <span class="font-semibold tabular-nums" data-m="threshold">44.95%</span>, lowongan diklasifikasikan sebagai palsu.</p></div></li></ol>
+        <p class="text-body-sm text-on-surface-variant border-t border-outline-variant pt-gutter-md">Model dilatih pada dataset EMSCAD berbahasa Inggris, sehingga lowongan berbahasa Indonesia kurang akurat. Hasil ini hanya alat bantu penyaringan, bukan keputusan final.</p>
       </section>
-
-      <!-- D. Confusion Matrix Section -->
-      <section aria-labelledby="cm-heading" class="flex flex-col gap-gutter-md">
-        <div class="flex flex-col gap-gutter-xs">
-          <h2 id="cm-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Confusion Matrix</h2>
-          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Distribusi prediksi True Negative (TN), False Positive (FP), False Negative (FN), dan True Positive (TP) pada data uji (Soft Voting: EMSCAD aktual, lainnya sampel).</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-          <!-- CM 1: Logistic Regression -->
-          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Logistic Regression</h3>
-            <div class="grid grid-cols-2 gap-1.5 text-center">
-              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TN (Asli)</span>
-                <span class="font-headline text-headline-sm tabular-nums">3,372</span>
-              </div>
-              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FP</span>
-                <span class="font-headline text-headline-sm tabular-nums">31</span>
-              </div>
-              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FN</span>
-                <span class="font-headline text-headline-sm tabular-nums">42</span>
-              </div>
-              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TP (Fraud)</span>
-                <span class="font-headline text-headline-sm tabular-nums">131</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- CM 2: Random Forest -->
-          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Random Forest</h3>
-            <div class="grid grid-cols-2 gap-1.5 text-center">
-              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TN (Asli)</span>
-                <span class="font-headline text-headline-sm tabular-nums">3,382</span>
-              </div>
-              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FP</span>
-                <span class="font-headline text-headline-sm tabular-nums">21</span>
-              </div>
-              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FN</span>
-                <span class="font-headline text-headline-sm tabular-nums">38</span>
-              </div>
-              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TP (Fraud)</span>
-                <span class="font-headline text-headline-sm tabular-nums">135</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- CM 3: XGBoost -->
-          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">XGBoost</h3>
-            <div class="grid grid-cols-2 gap-1.5 text-center">
-              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TN (Asli)</span>
-                <span class="font-headline text-headline-sm tabular-nums">3,385</span>
-              </div>
-              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FP</span>
-                <span class="font-headline text-headline-sm tabular-nums">18</span>
-              </div>
-              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FN</span>
-                <span class="font-headline text-headline-sm tabular-nums">32</span>
-              </div>
-              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TP (Fraud)</span>
-                <span class="font-headline text-headline-sm tabular-nums">141</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- CM 4: Soft Voting -->
-          <article class="bg-surface-card border border-secondary/40 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Soft Voting</h3>
-            <div class="grid grid-cols-2 gap-1.5 text-center">
-              <div class="bg-primary-container text-on-primary-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TN (Asli)</span>
-                <span class="font-headline text-headline-sm tabular-nums">2,280</span>
-              </div>
-              <div class="bg-warning-container text-on-warning-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FP</span>
-                <span class="font-headline text-headline-sm tabular-nums">12</span>
-              </div>
-              <div class="bg-fraudulent-container text-on-fraudulent-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">FN</span>
-                <span class="font-headline text-headline-sm tabular-nums">18</span>
-              </div>
-              <div class="bg-legitimate-container text-on-legitimate-container rounded-sm p-3">
-                <span class="block font-label text-label-sm">TP (Fraud)</span>
-                <span class="font-headline text-headline-sm tabular-nums">89</span>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- E. Experiment Scenarios -->
-      <section aria-labelledby="scenarios-heading" class="flex flex-col gap-gutter-md">
-        <h2 id="scenarios-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Skenario Eksperimen</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Individual Model</h3>
-              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Evaluasi performa baseline masing-masing algoritma secara terpisah pada dataset EMSCAD.</p>
-            </div>
-            <span class="self-start inline-flex items-center gap-1 bg-legitimate-container text-on-legitimate-container px-2.5 py-1 rounded-full font-label text-label-sm">
-              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>Selesai
-            </span>
-          </article>
-
-          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Ensemble – Single Dataset</h3>
-              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Penggabungan probabilitas ketiga model menggunakan Soft Voting pada split uji EMSCAD.</p>
-            </div>
-            <span class="self-start inline-flex items-center gap-1 bg-legitimate-container text-on-legitimate-container px-2.5 py-1 rounded-full font-label text-label-sm">
-              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>Selesai
-            </span>
-          </article>
-
-          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">Ensemble – Multi-Dataset</h3>
-              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Uji ketahanan model gabungan terhadap variasi distribusi teks dari sumber dataset tambahan.</p>
-            </div>
-            <span class="self-start inline-flex items-center gap-1 bg-primary-container text-on-primary-container px-2.5 py-1 rounded-full font-label text-label-sm">
-              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">science</span>Dievaluasi
-            </span>
-          </article>
-
-          <article class="h-full bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card">External Testing</h3>
-              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Validasi menggunakan contoh lowongan kerja dunia nyata di luar dataset pelatihan.</p>
-            </div>
-            <span class="self-start inline-flex items-center gap-1 bg-warning-container text-on-warning-container px-2.5 py-1 rounded-full font-label text-label-sm">
-              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">pending</span>Berjalan
-            </span>
-          </article>
-        </div>
-      </section>
-
-    </main></div>
+    </main>
+  </div>
 <footer class="border-t border-outline-variant bg-surface-card mt-auto">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-on-surface-variant">
         <p data-design-text-token="body-sm" class="text-body-sm">JobShield — Sistem Deteksi Lowongan Kerja Palsu</p>
-        <p data-design-text-token="body-sm" class="text-body-sm">Demonstrasi Proyek Akademik Kecerdasan Buatan</p>
       </div>
     </footer>
   </div>
@@ -998,4 +716,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     })();
   </script>
 
+
+  <script>
+    (function () {
+      fetch('/api/metrics').then((r) => r.ok ? r.json() : Promise.reject()).then((d) => {
+        const m = d.metrics, pct = (v) => (v * 100).toFixed(2) + '%', num = (v) => Math.round(v).toLocaleString('en-US');
+        const n = m.tn + m.fp + m.fn + m.tp, nf = m.fn + m.tp;
+        const val = { accuracy: pct(m.accuracy), precision: pct(m.precision), recall: pct(m.recall), f1: pct(m.f1), pr_auc: pct(m.pr_auc),
+          roc_auc: pct(m.roc_auc), tn: num(m.tn), fp: num(m.fp), fn: num(m.fn), tp: num(m.tp), total: num(n), n_fraud: num(nf),
+          fraud_share: pct(nf / n), fpr: pct(m.fp / (m.tn + m.fp)), fnr: pct(m.fn / nf), brier: m.brier.toFixed(3), threshold: pct(d.threshold) };
+        document.querySelectorAll('[data-m]').forEach((el) => { if (val[el.dataset.m] !== undefined) el.textContent = val[el.dataset.m]; });
+        document.querySelectorAll('[data-bar]').forEach((el) => { if (m[el.dataset.bar] !== undefined) el.style.width = (m[el.dataset.bar] * 100).toFixed(2) + '%'; });
+      }).catch(() => {});
+    })();
+  </script>
 </body></html>
